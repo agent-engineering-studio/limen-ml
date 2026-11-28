@@ -1,0 +1,18 @@
+__pycache__/
+*.py[cod]
+.venv/
+dist/
+build/
+.coverage
+htmlcov/
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+site/
+.cache/
+
+# What the init scripts download for the demo
+/data/
+
+# Keys and local settings (.env.example is the list of what can go in it)
+.env

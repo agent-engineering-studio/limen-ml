@@ -1,0 +1,30 @@
+# Changelog
+
+All notable changes to this project are documented here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
+[Semantic Versioning](https://semver.org/).
+
+## [Unreleased]
+
+## [0.1.0] - 2026-11-28
+
+### Added
+
+- `matrix`: samples into an ordered matrix with the caller's schema and rule
+  for absent features; `matrix_sha`; `prune_collinear`.
+- `folds`: `SpatialBlockGrid`, `spatial_block_folds`, `fold_index`,
+  `class_weight`.
+- `train`: `objective` and `tune` (Optuna over LightGBM, AUC-PR across spatial
+  folds), `cross_validate`, `algorithm_candidates` and `compare_algorithms`
+  (random forest, logistic regression, LightGBM on the same folds),
+  `fit_final`, `fit_isotonic`, `shap_explainer`, `too_few`.
+- `metrics`: `auc_pr`, `threshold_sweep`, `conformal_quantiles`.
+- `drift`: PSI, Kolmogorov-Smirnov, prediction drift, `make_report`, `worst`,
+  `RetrainingTrigger`.
+- `rainfall_cnn`: the 1D-CNN over 168 hours of rain, its training and ONNX
+  export, and `RainfallProbability` to score with it.
+- Moved from Limen (`limen/ml`), checked against a frozen copy of its code:
+  same matrices, hashes, folds, cross-validated scores, objective and
+  comparison of algorithms. Two deliberate differences: `train_rainfall_cnn`
+  raises on a bad input where Limen returned an empty result, and the trigger
+  counts "new events" where Limen said "new IFFI events".

@@ -1,0 +1,67 @@
+# The card of limen-ml for the software catalogue of Developers Italia.
+# Check it with: docker run --rm -i italia/publiccode-parser-go /dev/stdin < publiccode.yml
+publiccodeYmlVersion: "0"
+name: limen-ml
+url: "https://github.com/agent-engineering-studio/limen-ml.git"
+landingURL: "https://agentengineering.it/limen-ml/"
+releaseDate: "2026-11-28"
+softwareVersion: "0.1.0"
+platforms: [linux, mac, windows]
+categories: [data-analytics, predictive-analysis]
+usedBy: []
+developmentStatus: development
+softwareType: library
+intendedAudience:
+  scope: [environment, emergency-services, local-authorities, science-and-technology]
+  countries: [IT]
+description:
+  it:
+    shortDescription: L'apprendimento automatico di Limen per frane, alluvioni e incendi
+    longDescription: >
+      limen-ml raccoglie l'apprendimento automatico di Limen, un sistema aperto di preallerta per
+      frane, alluvioni e incendi in Italia. Costruisce la matrice di addestramento dai campioni,
+      li divide in blocchi spaziali perché nessuna piega impari dai vicini, cerca gli
+      iperparametri, valida in modo incrociato, confronta il boosting con una foresta casuale e
+      una regressione logistica sugli stessi blocchi, calibra le probabilità e ne dà le bande
+      d'errore. Misura quando i dati nuovi si allontanano da quelli dell'addestramento e propone
+      di riaddestrare. Contiene anche una piccola rete sulla pioggia di una settimana, esportabile
+      in ONNX. Non usa la rete né dati personali. Un modello non decide mai un'allerta: l'allerta
+      ufficiale resta il bollettino di criticità del Dipartimento della Protezione Civile.
+    features:
+      - Validazione incrociata a blocchi spaziali
+      - Ricerca degli iperparametri e confronto fra algoritmi sugli stessi blocchi
+      - Calibrazione isotonica e bande d'errore conformi
+      - Misura della deriva dei dati e delle previsioni
+      - Rete convoluzionale sulla pioggia oraria, esportabile in ONNX
+  en:
+    shortDescription: The machine learning of Limen for landslides, floods and wildfires
+    longDescription: >
+      limen-ml holds the machine learning of Limen, an open early-warning system for landslides,
+      floods and wildfires in Italy. It builds the training matrix from samples, splits them into
+      spatial blocks so that no fold learns from its neighbours, tunes hyperparameters,
+      cross-validates, compares boosting with a random forest and a logistic regression on the
+      same blocks, calibrates the probabilities and gives their error bands. It measures when new
+      data drift from the training data and proposes to retrain. It also holds a small network
+      over a week of rain, exportable to ONNX. It uses no network and no personal data. A model
+      never decides an alert: the official alert stays the criticality bulletin of the Civil
+      Protection Department.
+    features:
+      - Spatial-block cross-validation
+      - Hyperparameter search and comparison of algorithms on the same blocks
+      - Isotonic calibration and conformal error bands
+      - Drift of data and predictions
+      - A convolutional network over hourly rain, exportable to ONNX
+legal:
+  license: Apache-2.0
+  mainCopyrightOwner: Agent Engineering Studio
+maintenance:
+  type: community
+  contacts:
+    - name: Giuseppe Zileni
+localisation:
+  localisationReady: true
+  availableLanguages: [it, en]
+IT:
+  countryExtensionVersion: "1.0"
+  riuso:
+    codiceIPA: ""   # empty until the software belongs to a public administration

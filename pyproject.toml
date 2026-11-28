@@ -1,0 +1,108 @@
+[project]
+name = "limen-ml"
+version = "0.1.0"
+description = "The machine learning of Limen: train, calibrate, monitor and serve hazard models on spatial folds"
+readme = "README.md"
+requires-python = ">=3.12"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+authors = [
+    { name = "Giuseppe Zileni", email = "giuseppe.zileni@gmail.com" },
+]
+keywords = ["machine learning", "landslide", "wildfire", "flood", "spatial cross-validation", "lightgbm"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Science/Research",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Typing :: Typed",
+]
+dependencies = [
+    "numpy>=2.1",
+    "limen-core~=0.6.0",
+]
+
+[project.optional-dependencies]
+# Tuning, cross-validation, comparison, calibration, SHAP.
+train = [
+    "lightgbm>=4.5",
+    "scikit-learn>=1.5",
+    "optuna>=4.0",
+    "shap>=0.46",
+]
+# Scoring with the exported rainfall network.
+serve = ["onnxruntime>=1.20"]
+# Training the rainfall network.
+dl = ["torch>=2.4", "onnx>=1.17"]
+
+[project.urls]
+Homepage = "https://github.com/agent-engineering-studio/limen-ml"
+Issues = "https://github.com/agent-engineering-studio/limen-ml/issues"
+Documentation = "https://agentengineering.it/limen-ml/"
+Changelog = "https://github.com/agent-engineering-studio/limen-ml/blob/main/CHANGELOG.md"
+
+[build-system]
+requires = ["uv_build>=0.13.6,<0.14"]
+build-backend = "uv_build"
+
+[dependency-groups]
+# PyTorch is not here: the network's tests are skipped without it.
+dev = [
+    "lightgbm>=4.5",
+    "mypy>=1.13",
+    "onnxruntime>=1.20",
+    "optuna>=4.0",
+    "pytest>=8.3",
+    "pytest-cov>=6.0",
+    "ruff>=0.8",
+    "scikit-learn>=1.5",
+    "shap>=0.46",
+]
+docs = [
+    "zensical>=0.1.0",
+    "mkdocstrings[python]>=0.26",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "N", "UP", "B", "C4", "SIM", "ARG", "PTH", "RUF"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["ARG", "B018", "E501"]
+# Limen's own code, frozen as it is: its names and its Italian stay.
+"tests/limen_reference.py" = ["N", "RUF", "E501", "SIM", "C4"]
+# X is the name of a design matrix.
+"src/limen_ml/matrix.py" = ["N815"]
+
+[tool.mypy]
+strict = true
+python_version = "3.12"
+files = ["src", "tests"]
+warn_unused_ignores = true
+warn_redundant_casts = true
+
+[[tool.mypy.overrides]]
+module = ["lightgbm", "lightgbm.*", "sklearn", "sklearn.*", "optuna", "optuna.*", "shap", "shap.*", "onnxruntime", "onnxruntime.*", "torch", "torch.*", "onnx", "onnx.*"]
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = ["tests.limen_reference"]
+ignore_errors = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "--strict-markers"
+
+[tool.coverage.run]
+source = ["limen_ml"]
+
+[tool.coverage.report]
+# The PyTorch half of rainfall_cnn runs only where torch is installed.
+fail_under = 80
+show_missing = true

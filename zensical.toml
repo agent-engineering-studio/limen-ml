@@ -1,0 +1,82 @@
+[project]
+site_name = "limen-ml"
+site_description = "The machine learning of Limen: train, calibrate, monitor and serve hazard models"
+site_url = "https://agentengineering.it/limen-ml/"
+repo_url = "https://github.com/agent-engineering-studio/limen-ml"
+repo_name = "agent-engineering-studio/limen-ml"
+edit_uri = "edit/main/docs/"
+copyright = "Code Apache-2.0."
+
+nav = [
+  { "Home" = "index.md" },
+  { "Reference" = [
+    { "Samples into a matrix" = "api/matrix.md" },
+    { "Spatial folds" = "api/folds.md" },
+    { "Training" = "api/train.md" },
+    { "Metrics" = "api/metrics.md" },
+    { "Drift and retraining" = "api/drift.md" },
+    { "The rainfall network" = "api/rainfall_cnn.md" },
+  ] },
+  { "Changelog" = "changelog.md" },
+  { "Contributing" = "contributing.md" },
+]
+
+# The README is written for GitHub: its relative links (LICENSE, CHANGELOG)
+# point at the repository, not at the site.
+[project.validation.links]
+not_found = "info"
+unrecognized_links = "info"
+anchors = "info"
+
+[project.theme]
+features = [
+  "navigation.sections",
+  "navigation.top",
+  "content.code.copy",
+  "search.highlight",
+]
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: light)"
+scheme = "default"
+primary = "blue grey"
+toggle.icon = "material/weather-night"
+toggle.name = "Dark mode"
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: dark)"
+scheme = "slate"
+primary = "blue grey"
+toggle.icon = "material/weather-sunny"
+toggle.name = "Light mode"
+
+[project.plugins.mkdocstrings.handlers.python]
+paths = ["src"]
+
+[project.plugins.mkdocstrings.handlers.python.options]
+show_root_heading = true
+show_source = false
+members_order = "source"
+separate_signature = true
+show_signature_annotations = true
+filters = ["!^_"]
+
+[project.markdown_extensions.admonition]
+[project.markdown_extensions.attr_list]
+[project.markdown_extensions.md_in_html]
+[project.markdown_extensions.tables]
+
+[project.markdown_extensions.toc]
+permalink = true
+
+[project.markdown_extensions.pymdownx.highlight]
+[project.markdown_extensions.pymdownx.inlinehilite]
+
+[project.markdown_extensions.pymdownx.snippets]
+base_path = ["."]
+check_paths = true
+
+[project.markdown_extensions.pymdownx.superfences]
+custom_fences = [
+  { name = "mermaid", class = "mermaid", format = "pymdownx.superfences.fence_code_format" },
+]
