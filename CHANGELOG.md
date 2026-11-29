@@ -6,6 +6,14 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.1.4] - 2026-11-29
+
+### Changed
+
+- limen-core `>=0.6,<0.10`: 0.9.0 adds the IFFI reliability and the number
+  checks for IdroGEO and rain texts; `verification`, the part used here, is
+  unchanged.
+
 ## [0.1.3] - 2026-11-29
 
 ### Changed
