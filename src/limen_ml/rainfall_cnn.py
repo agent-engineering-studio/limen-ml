@@ -77,8 +77,10 @@ def train_rainfall_cnn(
 ) -> TrainedCNN:
     """Train the network on ``sequences`` (``[N, 168]``) and ``labels`` (``[N]``).
 
-    With ``onnx_path`` the trained network is exported there. Raises
-    ``ValueError`` on an empty input or windows of the wrong length.
+    With ``onnx_path`` the trained network is exported there. A failed export
+    is logged and leaves ``onnx_path`` at ``None`` in the result: the training
+    is not lost to it. Raises ``ValueError`` on an empty input or windows of
+    the wrong length.
     """
     import numpy as np
     import torch
@@ -104,7 +106,7 @@ def train_rainfall_cnn(
             running += float(loss.item())
         final_loss = running / max(len(loader), 1)
         log.info("epoch %d, loss %.4f", epoch, final_loss)
-    saved = export_onnx(model, onnx_path) if onnx_path is not None else None
+    saved = try_export_onnx(model, onnx_path) if onnx_path is not None else None
     return TrainedCNN(onnx_path=saved, epochs=epochs, final_loss=final_loss)
 
 
@@ -124,6 +126,15 @@ def export_onnx(model: Any, dest: Path) -> Path:
         opset_version=17,
     )
     return dest
+
+
+def try_export_onnx(model: Any, dest: Path) -> Path | None:
+    """:func:`export_onnx`, but a failure is logged and answers ``None``."""
+    try:
+        return export_onnx(model, dest)
+    except Exception as exc:
+        log.warning("ONNX export to %s failed: %s", dest, exc)
+        return None
 
 
 def pad_or_trim(values: Sequence[float], *, length: int = SEQUENCE_LENGTH_HOURS) -> list[float]:
@@ -197,4 +208,5 @@ __all__ = [
     "export_onnx",
     "pad_or_trim",
     "train_rainfall_cnn",
+    "try_export_onnx",
 ]
