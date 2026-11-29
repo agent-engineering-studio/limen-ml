@@ -1,6 +1,6 @@
 [project]
 name = "limen-ml"
-version = "0.1.2"
+version = "0.1.3"
 description = "The machine learning of Limen: train, calibrate, monitor and serve hazard models on spatial folds"
 readme = "README.md"
 requires-python = ">=3.12"
@@ -22,7 +22,7 @@ classifiers = [
 ]
 dependencies = [
     "numpy>=2.1",
-    "limen-core>=0.6,<0.8",
+    "limen-core>=0.6,<0.9",
 ]
 
 [project.optional-dependencies]
