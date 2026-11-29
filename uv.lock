@@ -357,11 +357,11 @@ wheels = [
 
 [[package]]
 name = "fwi-chain"
-version = "1.4.0"
+version = "2.0.0"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/4e/42/8ffc556e87fac5600424715db3cfa34f59c6774bd3c1883b9e2ff633bdf9/fwi_chain-1.4.0.tar.gz", hash = "sha256:ba6e3f8027a4ac9e60ffc7b0712c4db68cb22cc221cfae3af89bfba85fb20349", size = 38917, upload-time = "2026-11-28T17:42:49.056Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/ff/95/f833a6671a59e8c4af0e573232cc68668ba68b334c01d5a6b5ff07211241/fwi_chain-2.0.0.tar.gz", hash = "sha256:5172807c50f04248b9d7330f711559c8bf5b5ca45b7a6b2879a1b8830b5d573f", size = 37923, upload-time = "2026-11-29T09:12:43.856Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/d4/85/3c783749524a0ef2efa96ecd819993bdc8a9f6836fe492e6ce578ac398dd/fwi_chain-1.4.0-py3-none-any.whl", hash = "sha256:31a853940fcaec8d9b5fe3823daa9af834f1ba6746a667e4ef56ade10afb47e9", size = 38668, upload-time = "2026-11-28T17:42:48.064Z" },
+    { url = "https://files.pythonhosted.org/packages/02/e4/9ec5b4d09c59e5d2de96e20b5ea5a984d67eced36016e5c85fb814120706/fwi_chain-2.0.0-py3-none-any.whl", hash = "sha256:141d099fe958a0d76147c83f6bd2e4c57e64d0500fd5946d9eda935478b27ae2", size = 36972, upload-time = "2026-11-29T09:12:42.702Z" },
 ]
 
 [[package]]
@@ -542,7 +542,7 @@ wheels = [
 
 [[package]]
 name = "limen-core"
-version = "0.6.0"
+version = "0.7.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "fwi-chain" },
@@ -550,14 +550,14 @@ dependencies = [
     { name = "pyyaml" },
     { name = "rainfall-thresholds" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/bd/7a/0c363b591809e03425e5bcce6266509a2d97f03cd044f67f858f8af3fa85/limen_core-0.6.0.tar.gz", hash = "sha256:4a884df435faab5301b7d7b62adcb6caf44420b1fff3f036c55cfb3620db33d7", size = 98113, upload-time = "2026-11-28T20:19:44.957Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/43/cb/d4d9b65009f55d1c1a6242011f8ae55da49135f15b807ed2eedf1b0caa59/limen_core-0.7.0.tar.gz", hash = "sha256:ac1938e9e428479effdc2a1ab2aeb3c93208903f7d40cba4851ad1d3789f32fb", size = 102424, upload-time = "2026-11-29T09:54:01.114Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/a5/dd/364506738cdb38703bfb4e59f60bc25c247f81425c17be35652a0a381d95/limen_core-0.6.0-py3-none-any.whl", hash = "sha256:d8d18d0fcbb12507c2dd9ced9bb85462e019c19b45e77285e1eaef12d0ac8971", size = 110564, upload-time = "2026-11-28T20:19:43.666Z" },
+    { url = "https://files.pythonhosted.org/packages/eb/c8/844a3f80416533ad0034f2f182409f91fb7171a90ca93b0fc4b4ef93218d/limen_core-0.7.0-py3-none-any.whl", hash = "sha256:9ea79bbaff1d08d3ca6583946fe56337382823a1c973978ed1aa9b8905563b11", size = 115173, upload-time = "2026-11-29T09:53:59.7Z" },
 ]
 
 [[package]]
 name = "limen-ml"
-version = "0.1.0"
+version = "0.1.1"
 source = { editable = "." }
 dependencies = [
     { name = "limen-core" },
@@ -599,7 +599,7 @@ docs = [
 [package.metadata]
 requires-dist = [
     { name = "lightgbm", marker = "extra == 'train'", specifier = ">=4.5" },
-    { name = "limen-core", specifier = "~=0.6.0" },
+    { name = "limen-core", specifier = ">=0.6,<0.8" },
     { name = "numpy", specifier = ">=2.1" },
     { name = "onnx", marker = "extra == 'dl'", specifier = ">=1.17" },
     { name = "onnxruntime", marker = "extra == 'serve'", specifier = ">=1.20" },
@@ -1672,11 +1672,11 @@ wheels = [
 
 [[package]]
 name = "rainfall-thresholds"
-version = "0.5.1"
+version = "0.6.0"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/51/96/acc09e6f29c68c57f334d7779617538c85c01688ef6da7d441e89b44807e/rainfall_thresholds-0.5.1.tar.gz", hash = "sha256:b397cde0c264d1b6d86cf3ba0f50899f87df8320dff97952edd5ac8ed05e1c1e", size = 58014, upload-time = "2026-11-28T17:06:13.862Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/6d/5d/0323b1fd2ac12f943970e9c55b83f0c4582ff02668a79dcd165d2525cdf5/rainfall_thresholds-0.6.0.tar.gz", hash = "sha256:d00a63a5400635de7d85c8cc2ad6af0fa3388ed9405c2d94736e33aaee99c943", size = 55933, upload-time = "2026-11-29T09:11:57.837Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/77/24/1e448b60e93224131c94df20073f56d24dc6e17b8a0414eef29045c9ea67/rainfall_thresholds-0.5.1-py3-none-any.whl", hash = "sha256:6f7de628b779e5c69d467ef9c3d5e71556aae4bcda7a0c2c97775ffd03ccc4b7", size = 52828, upload-time = "2026-11-28T17:06:12.575Z" },
+    { url = "https://files.pythonhosted.org/packages/1d/cf/431fafbd91d0716a546ad2a684fd9650bd830c1ad6235238b49ac6d53c90/rainfall_thresholds-0.6.0-py3-none-any.whl", hash = "sha256:d7b97dab1f2281567a07982ed55a32bb07b8a826979b8d981a8f8480f9f8943b", size = 49921, upload-time = "2026-11-29T09:11:56.466Z" },
 ]
 
 [[package]]

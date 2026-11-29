@@ -6,6 +6,13 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-11-29
+
+### Changed
+
+- limen-core `>=0.6,<0.8`: 0.7.0 adds `evidence` and moves to the libraries
+  without MCP servers; `verification`, the part used here, is unchanged.
+
 ## [0.1.0] - 2026-11-28
 
 ### Added
