@@ -6,6 +6,14 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.1.3] - 2026-11-29
+
+### Changed
+
+- limen-core `>=0.6,<0.9`: 0.8.0 adds three readings to `evidence` (river
+  discharge, flood activations, ground motion); `verification`, the part
+  used here, is unchanged.
+
 ## [0.1.2] - 2026-11-29
 
 ### Fixed

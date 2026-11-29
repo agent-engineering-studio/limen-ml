@@ -542,7 +542,7 @@ wheels = [
 
 [[package]]
 name = "limen-core"
-version = "0.7.0"
+version = "0.8.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "fwi-chain" },
@@ -550,14 +550,14 @@ dependencies = [
     { name = "pyyaml" },
     { name = "rainfall-thresholds" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/43/cb/d4d9b65009f55d1c1a6242011f8ae55da49135f15b807ed2eedf1b0caa59/limen_core-0.7.0.tar.gz", hash = "sha256:ac1938e9e428479effdc2a1ab2aeb3c93208903f7d40cba4851ad1d3789f32fb", size = 102424, upload-time = "2026-11-29T09:54:01.114Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/79/5f/4df66869ab1f984865d933315d5ef64bf507fc9b3e922fc56456c97e12ed/limen_core-0.8.0.tar.gz", hash = "sha256:f8b91a02db1d1c583515dc2578dab97c4c64e64f46e3a8232bbb712c49fc1694", size = 104032, upload-time = "2026-11-29T18:36:09.215Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/eb/c8/844a3f80416533ad0034f2f182409f91fb7171a90ca93b0fc4b4ef93218d/limen_core-0.7.0-py3-none-any.whl", hash = "sha256:9ea79bbaff1d08d3ca6583946fe56337382823a1c973978ed1aa9b8905563b11", size = 115173, upload-time = "2026-11-29T09:53:59.7Z" },
+    { url = "https://files.pythonhosted.org/packages/f7/75/51f4e28033115148cc3e957f7c8581e13a713c1ffd6a81d77b6165073e86/limen_core-0.8.0-py3-none-any.whl", hash = "sha256:8b90791751673fff2c0d8633f707eee8d2dc7aeb3d64eb6500bb5a382e2ac638", size = 116792, upload-time = "2026-11-29T18:36:07.678Z" },
 ]
 
 [[package]]
 name = "limen-ml"
-version = "0.1.2"
+version = "0.1.3"
 source = { editable = "." }
 dependencies = [
     { name = "limen-core" },
@@ -600,7 +600,7 @@ docs = [
 [package.metadata]
 requires-dist = [
     { name = "lightgbm", marker = "extra == 'train'", specifier = ">=4.5" },
-    { name = "limen-core", specifier = ">=0.6,<0.8" },
+    { name = "limen-core", specifier = ">=0.6,<0.9" },
     { name = "numpy", specifier = ">=2.1" },
     { name = "onnx", marker = "extra == 'dl'", specifier = ">=1.17" },
     { name = "onnxruntime", marker = "extra == 'serve'", specifier = ">=1.20" },
