@@ -6,6 +6,17 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.1.2] - 2026-11-29
+
+### Fixed
+
+- `rainfall_cnn.train_rainfall_cnn` no longer raises when the ONNX export
+  fails: it logs the failure and returns the result with `onnx_path=None`, as
+  Limen's code did before it moved here. New `try_export_onnx`; `export_onnx`
+  still raises.
+- The `dl` extra adds `onnxscript`: recent PyTorch needs it to export to ONNX,
+  and without it every export failed.
+
 ## [0.1.1] - 2026-11-29
 
 ### Changed

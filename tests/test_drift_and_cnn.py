@@ -91,3 +91,27 @@ def test_train_and_serve_the_network(tmp_path: Path) -> None:
     assert 0.0 <= p <= 1.0
     with pytest.raises(ValueError):
         rainfall_cnn.train_rainfall_cnn(np.zeros((2, 10)), np.zeros(2))
+
+
+def test_a_failed_export_is_logged_not_raised(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    def broken(model: object, dest: Path) -> Path:
+        raise RuntimeError("no onnx")
+
+    monkeypatch.setattr(rainfall_cnn, "export_onnx", broken)
+    with caplog.at_level("WARNING", logger=rainfall_cnn.__name__):
+        assert rainfall_cnn.try_export_onnx(object(), tmp_path / "m.onnx") is None
+    assert "no onnx" in caplog.text
+
+
+def test_training_survives_a_failed_export(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    pytest.importorskip("torch")
+
+    def broken(model: object, dest: Path) -> Path:
+        raise RuntimeError("no onnx")
+
+    monkeypatch.setattr(rainfall_cnn, "export_onnx", broken)
+    x = np.random.default_rng(0).gamma(1.0, 1.0, size=(8, rainfall_cnn.SEQUENCE_LENGTH_HOURS))
+    out = rainfall_cnn.train_rainfall_cnn(x, np.zeros(8), epochs=1, onnx_path=tmp_path / "m.onnx")
+    assert out.onnx_path is None and out.epochs == 1

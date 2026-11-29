@@ -1,6 +1,6 @@
 [project]
 name = "limen-ml"
-version = "0.1.1"
+version = "0.1.2"
 description = "The machine learning of Limen: train, calibrate, monitor and serve hazard models on spatial folds"
 readme = "README.md"
 requires-python = ">=3.12"
@@ -36,7 +36,7 @@ train = [
 # Scoring with the exported rainfall network.
 serve = ["onnxruntime>=1.20"]
 # Training the rainfall network.
-dl = ["torch>=2.4", "onnx>=1.17"]
+dl = ["torch>=2.4", "onnx>=1.17", "onnxscript>=0.2"]
 
 [project.urls]
 Homepage = "https://github.com/agent-engineering-studio/limen-ml"
