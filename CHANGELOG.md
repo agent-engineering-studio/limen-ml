@@ -6,6 +6,13 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.1.6] - 2026-11-30
+
+### Changed
+
+- limen-core `>=0.6,<0.12`: 0.11.0 adds `cutoff_for_share` and
+  `cutoff_at_most` to `verification`; nothing used here changes.
+
 ## [0.1.5] - 2026-11-29
 
 ### Changed
