@@ -557,7 +557,7 @@ wheels = [
 
 [[package]]
 name = "limen-ml"
-version = "0.1.5"
+version = "0.1.6"
 source = { editable = "." }
 dependencies = [
     { name = "limen-core" },
@@ -600,7 +600,7 @@ docs = [
 [package.metadata]
 requires-dist = [
     { name = "lightgbm", marker = "extra == 'train'", specifier = ">=4.5" },
-    { name = "limen-core", specifier = ">=0.6,<0.11" },
+    { name = "limen-core", specifier = ">=0.6,<0.12" },
     { name = "numpy", specifier = ">=2.1" },
     { name = "onnx", marker = "extra == 'dl'", specifier = ">=1.17" },
     { name = "onnxruntime", marker = "extra == 'serve'", specifier = ">=1.20" },
