@@ -5,7 +5,7 @@ name: limen-ml
 url: "https://github.com/agent-engineering-studio/limen-ml.git"
 landingURL: "https://agentengineering.it/limen-ml/"
 releaseDate: "2026-12-03"
-softwareVersion: "0.1.9"
+softwareVersion: "0.1.10"
 platforms: [linux, mac, windows]
 categories: [data-analytics, predictive-analysis]
 usedBy: []

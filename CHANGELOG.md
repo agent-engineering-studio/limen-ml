@@ -6,6 +6,14 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.1.10] - 2026-12-03
+
+### Changed
+
+- `limen-core>=0.6,<0.17` (was `<0.16`), so Limen can take limen-core 0.16.0.
+  `verification.threshold_for_recall`, the one function read here, did not
+  change.
+
 ## [0.1.9] - 2026-12-03
 
 ### Changed
