@@ -6,6 +6,15 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.1.9] - 2026-12-03
+
+### Changed
+
+- `limen-core>=0.6,<0.16` (was `<0.14`), so Limen can take limen-core 0.15.0.
+  The one function read here, `verification.threshold_for_recall`, gives the
+  same thresholds; its quantile now comes from limen-common, which leaves a
+  `NaN` out and refuses an infinite value.
+
 ## [0.1.8] - 2026-12-03
 
 ### Changed
