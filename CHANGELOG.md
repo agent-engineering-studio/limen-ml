@@ -6,6 +6,13 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.1.7] - 2026-12-03
+
+### Changed
+
+- limen-core locked at 0.11.1 (range `>=0.6,<0.12` unchanged): it only moves
+  dpc-radar to 0.8.0; `verification`, the part used here, is unchanged.
+
 ## [0.1.6] - 2026-11-30
 
 ### Changed
