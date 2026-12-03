@@ -6,6 +6,14 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.1.8] - 2026-12-03
+
+### Changed
+
+- limen-core range `>=0.6,<0.14` (was `<0.12`), locked at 0.13.0, so Limen can
+  take limen-core 0.13 and with it glofas-ewds 0.6. `verification`, the part
+  used here, is unchanged.
+
 ## [0.1.7] - 2026-12-03
 
 ### Changed
