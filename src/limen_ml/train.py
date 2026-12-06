@@ -20,6 +20,13 @@ when no fold could be measured). Its ``folds`` and the ``*_strict`` properties
 say what was measured and on what (#14); :func:`calibrate_apart` keeps the
 calibrator, the conformal set and the test apart.
 
+:func:`validate_splits` and :func:`nested_validate` (#13) work on explicit
+:class:`~limen_ml.folds.Split` (spatial, episode, chronological). The nested
+one tunes each outer split only on its own train, with the inner splits the
+caller builds from those rows, so the outer test never chooses a
+hyper-parameter. A final sealed holdout stays the application's: no function
+here sees it.
+
 No tracking, no registry, no database: the application logs what it wants
 where it wants. Needs the ``train`` extra (LightGBM, scikit-learn, Optuna,
 SHAP).
@@ -28,13 +35,13 @@ SHAP).
 from __future__ import annotations
 
 import logging
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from typing import Any
 
 import numpy as np
 
-from limen_ml.folds import class_weight, fold_index
+from limen_ml.folds import Split, check_splits, class_weight, fold_index
 from limen_ml.matrix import TrainingMatrix
 from limen_ml.metrics import ConformalBand, auc_pr, brier, check_binary, conformal_bands
 
@@ -79,24 +86,7 @@ def objective(matrix: TrainingMatrix, folds: Sequence[Sequence[str]]) -> Any:
     weights = class_weight(matrix.y)
 
     def run(trial: optuna.Trial) -> float:
-        params: dict[str, Any] = {
-            "objective": "binary",
-            "metric": "average_precision",
-            "verbosity": -1,
-            "learning_rate": trial.suggest_float("learning_rate", 0.01, 0.2, log=True),
-            "num_leaves": trial.suggest_int("num_leaves", 15, 127),
-            "min_data_in_leaf": trial.suggest_int("min_data_in_leaf", 5, 50),
-            "feature_fraction": trial.suggest_float("feature_fraction", 0.6, 1.0),
-            "bagging_fraction": trial.suggest_float("bagging_fraction", 0.6, 1.0),
-            "bagging_freq": trial.suggest_int("bagging_freq", 0, 5),
-            "lambda_l1": trial.suggest_float("lambda_l1", 0.0, 1.0),
-            "lambda_l2": trial.suggest_float("lambda_l2", 0.0, 1.0),
-            "n_estimators": trial.suggest_int("n_estimators", 100, 600),
-            "scale_pos_weight": weights[1] / weights[0],
-            "deterministic": True,
-            "force_row_wise": True,
-            "seed": CV_SEED,
-        }
+        params = _suggest(trial, weights)
         scores: list[float] = []
         for k in range(len(folds)):
             train, val = idx != k, idx == k
@@ -109,6 +99,28 @@ def objective(matrix: TrainingMatrix, folds: Sequence[Sequence[str]]) -> Any:
         return float(np.mean(scores)) if scores else 0.0
 
     return run
+
+
+def _suggest(trial: Any, weights: dict[int, float]) -> dict[str, Any]:
+    params: dict[str, Any] = {
+        "objective": "binary",
+        "metric": "average_precision",
+        "verbosity": -1,
+        "learning_rate": trial.suggest_float("learning_rate", 0.01, 0.2, log=True),
+        "num_leaves": trial.suggest_int("num_leaves", 15, 127),
+        "min_data_in_leaf": trial.suggest_int("min_data_in_leaf", 5, 50),
+        "feature_fraction": trial.suggest_float("feature_fraction", 0.6, 1.0),
+        "bagging_fraction": trial.suggest_float("bagging_fraction", 0.6, 1.0),
+        "bagging_freq": trial.suggest_int("bagging_freq", 0, 5),
+        "lambda_l1": trial.suggest_float("lambda_l1", 0.0, 1.0),
+        "lambda_l2": trial.suggest_float("lambda_l2", 0.0, 1.0),
+        "n_estimators": trial.suggest_int("n_estimators", 100, 600),
+        "scale_pos_weight": weights[1] / weights[0],
+        "deterministic": True,
+        "force_row_wise": True,
+        "seed": CV_SEED,
+    }
+    return params
 
 
 def tune(
@@ -331,6 +343,164 @@ def fit_isotonic(y_prob: Any, y_true: Any) -> Any:
 
 
 @dataclass(frozen=True, slots=True)
+class SplitValidation:
+    """A model measured on explicit splits (#13).
+
+    ``oof_prob`` is NaN on a row no split tested. ``params`` are the
+    parameters each split was fitted with: the same for all in
+    :func:`validate_splits`, tuned per outer split in :func:`nested_validate`.
+    """
+
+    folds: tuple[FoldResult, ...]
+    oof_prob: Any
+    y: Any
+    params: tuple[dict[str, Any], ...]
+
+    @property
+    def tested(self) -> Any:
+        return np.isfinite(self.oof_prob)
+
+    @property
+    def folds_evaluated(self) -> int:
+        return sum(f.auc_pr is not None for f in self.folds)
+
+    @property
+    def auc_pr_strict(self) -> float | None:
+        values = [f.auc_pr for f in self.folds if f.auc_pr is not None]
+        return float(np.mean(values)) if values else None
+
+    @property
+    def brier_strict(self) -> float | None:
+        values = [f.brier for f in self.folds if f.brier is not None]
+        return float(np.mean(values)) if values else None
+
+
+def _fit_predict(x: Any, y: Any, split: Split, params: dict[str, Any], seed: int) -> Any:
+    import lightgbm as lgb
+
+    train, test = np.asarray(split.train, dtype=bool), np.asarray(split.test, dtype=bool)
+    model = lgb.LGBMClassifier(**lightgbm_params(params, y[train], seed=seed))
+    model.fit(x[train], y[train])
+    proba = np.asarray(model.predict_proba(x[test]))[:, 1]
+    if not np.isfinite(proba).all():
+        raise ValueError("the model gave a probability that is not finite")
+    return proba
+
+
+def _fold(k: int, y: Any, proba: Any) -> FoldResult:
+    positives = int(y.sum())
+    return FoldResult(
+        k,
+        int(y.size),
+        positives,
+        auc_pr(y, proba) if positives and y.size > positives else None,
+        brier(y, proba),
+    )
+
+
+def validate_splits(
+    matrix: TrainingMatrix,
+    splits: Sequence[Split],
+    params: dict[str, Any],
+    *,
+    seed: int = CV_SEED,
+    complete: bool = True,
+) -> SplitValidation:
+    """Fit on each split's train, predict its test, with the same parameters.
+
+    The splits are checked first (:func:`~limen_ml.folds.check_splits`): no
+    overlap, both classes in each train, each row tested at most once (and
+    exactly once with ``complete``). A fold whose test has a single class
+    gets a Brier but no AUC-PR.
+    """
+    y = check_binary(matrix.y, np.zeros(len(matrix.y)))[0]
+    check_splits(splits, y, complete=complete)
+    oof = np.full(y.size, np.nan)
+    results: list[FoldResult] = []
+    for k, split in enumerate(splits):
+        test = np.asarray(split.test, dtype=bool)
+        proba = _fit_predict(matrix.X, y, split, params, seed)
+        oof[test] = proba
+        results.append(_fold(k, y[test], proba))
+    return SplitValidation(tuple(results), oof, y, tuple(dict(params) for _ in splits))
+
+
+def _objective_splits(x: Any, y: Any, splits: Sequence[Split], seed: int) -> Any:
+    import lightgbm as lgb
+    import optuna
+    from sklearn.metrics import average_precision_score
+
+    weights = class_weight(y)
+
+    def run(trial: optuna.Trial) -> float:
+        params = {**_suggest(trial, weights), "seed": seed}
+        scores: list[float] = []
+        for split in splits:
+            train = np.asarray(split.train, dtype=bool)
+            test = np.asarray(split.test, dtype=bool)
+            if y[test].sum() == 0 or y[test].sum() == test.sum():
+                continue
+            model = lgb.LGBMClassifier(**params)
+            model.fit(x[train], y[train])
+            proba = np.asarray(model.predict_proba(x[test]))[:, 1]
+            scores.append(float(average_precision_score(y[test], proba)))
+        if not scores:
+            raise optuna.TrialPruned("no inner split can be measured")
+        return float(np.mean(scores))
+
+    return run
+
+
+#: The inner splits of an outer train: given the row indices of that train,
+#: splits whose masks run over those rows only.
+type InnerSplits = Callable[[Any], Sequence[Split]]
+
+
+def nested_validate(
+    matrix: TrainingMatrix,
+    outer: Sequence[Split],
+    inner: InnerSplits,
+    *,
+    trials: int,
+    seed: int = CV_SEED,
+    complete: bool = True,
+) -> SplitValidation:
+    """Tune inside each outer train, then measure on its test: the honest estimate.
+
+    For each outer split, ``inner(rows)`` builds the inner splits from the
+    outer train's rows only; Optuna (TPE, seeded) searches on them; the best
+    parameters are fitted on the whole outer train and scored on the outer
+    test. The outer test never informs a choice. Tuning once on all the data
+    and measuring on the same folds (:func:`tune` then
+    :func:`cross_validate`) is the exploratory estimate: it is optimistic.
+    """
+    import optuna
+
+    y = check_binary(matrix.y, np.zeros(len(matrix.y)))[0]
+    check_splits(outer, y, complete=complete)
+    optuna.logging.set_verbosity(optuna.logging.WARNING)
+    oof = np.full(y.size, np.nan)
+    results: list[FoldResult] = []
+    chosen: list[dict[str, Any]] = []
+    for k, split in enumerate(outer):
+        rows = np.flatnonzero(np.asarray(split.train, dtype=bool))
+        x_in, y_in = matrix.X[rows], y[rows]
+        splits_in = list(inner(rows))
+        check_splits(splits_in, y_in, complete=False)
+        study = optuna.create_study(
+            direction="maximize", sampler=optuna.samplers.TPESampler(seed=seed)
+        )
+        study.optimize(_objective_splits(x_in, y_in, splits_in, seed), n_trials=trials)
+        params = dict(study.best_params)
+        test = np.asarray(split.test, dtype=bool)
+        proba = _fit_predict(matrix.X, y, split, params, seed)
+        oof[test] = proba
+        results.append(_fold(k, y[test], proba))
+        chosen.append(params)
+    return SplitValidation(tuple(results), oof, y, tuple(chosen))
+
+
+@dataclass(frozen=True, slots=True)
 class Calibrated:
     """An isotonic calibrator and conformal bands, each from its own rows."""
 
@@ -395,6 +565,8 @@ __all__ = [
     "Calibrated",
     "CrossValidation",
     "FoldResult",
+    "InnerSplits",
+    "SplitValidation",
     "algorithm_candidates",
     "calibrate_apart",
     "compare_algorithms",
@@ -402,8 +574,10 @@ __all__ = [
     "fit_final",
     "fit_isotonic",
     "lightgbm_params",
+    "nested_validate",
     "objective",
     "shap_explainer",
     "too_few",
     "tune",
+    "validate_splits",
 ]
