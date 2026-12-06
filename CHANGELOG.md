@@ -8,6 +8,25 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- Explicit splits and nested validation (#13):
+  - `folds.Split` and `folds.group_splits`: train and test masks from
+    caller-supplied groups (blocks, basins, episodes). A group in two folds,
+    or a row's group in no fold, is refused. With `episodes`, a train row of
+    an episode the test touches is dropped. With `times` and `embargo`, a
+    train row closer than `embargo` to a test time is dropped. Both counts are
+    reported.
+  - `folds.chronological_splits`: forward chaining with an embargo. A train
+    is always earlier than its test, and the rows of one instant are never
+    split.
+  - `folds.check_splits`: no overlap, both classes in each train, no row
+    tested twice, every row tested (with `complete`).
+  - `train.validate_splits` and `train.nested_validate`: explicit splits,
+    with NaN out-of-fold for untested rows and a check that every score is
+    finite. The nested one tunes each outer split only on inner splits that
+    the caller builds from that split's train rows. The final sealed holdout
+    stays the application's.
+  - The objective's search space is now `_suggest`, shared with the nested
+    tuning. `objective` keeps its answers (parity test).
 - Strict metrics (#14). Absent is not zero, and every number says what it was
   read on. The legacy functions keep their answers, for parity with Limen.
   - `metrics.check_binary`: refuses labels other than 0/1, probabilities that
