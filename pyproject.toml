@@ -22,7 +22,7 @@ classifiers = [
 ]
 dependencies = [
     "numpy>=2.1",
-    "limen-core>=0.6,<0.17",
+    "limen-core>=0.6,<0.18",
 ]
 
 [project.optional-dependencies]
