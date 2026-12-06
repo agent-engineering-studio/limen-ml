@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-06
+
 ### Added
 
 - Explicit splits and nested validation (#13):
@@ -37,7 +39,7 @@ All notable changes to this project are documented here. The format follows
     `threshold_sweep` gives 0.26, which catches one of two. It reports
     positives, negatives, hits and false alarms, and `None` where a
     denominator is empty (`threshold_sweep` reads 0.0). The rule is the same
-    as limen-core's `recall_cutoff` (0.17).
+    as limen-core's `recall_cutoff` (limen-core#70, not yet released).
   - `metrics.brier`: valid on a fold with no event, `None` only with no row.
   - `metrics.conformal_bands`: split-conformal with the exact rank
     `ceil((n + 1)(1 - alpha))`, infinite when the set is too small for the
