@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-06
+
 ### Changed
 
 - `limen-core>=0.6,<0.18` (was `<0.17`), so Limen can take limen-core 0.17.0.
