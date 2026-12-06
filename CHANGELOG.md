@@ -6,6 +6,40 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- Strict metrics (#14). Absent is not zero, and every number says what it was
+  read on. The legacy functions keep their answers, for parity with Limen.
+  - `metrics.check_binary`: refuses labels other than 0/1, probabilities that
+    are NaN, infinite or outside `[0, 1]`, and mismatched lengths.
+  - `metrics.recall_threshold` and `metrics.operating_points`: the exact
+    operating point. It uses order statistics, catches ties and never falls
+    below the target. Events at `[0.2, 0.8]` with target 0.9 give 0.2, where
+    `threshold_sweep` gives 0.26, which catches one of two. It reports
+    positives, negatives, hits and false alarms, and `None` where a
+    denominator is empty (`threshold_sweep` reads 0.0). The rule is the same
+    as limen-core's `recall_cutoff` (0.17).
+  - `metrics.brier`: valid on a fold with no event, `None` only with no row.
+  - `metrics.conformal_bands`: split-conformal with the exact rank
+    `ceil((n + 1)(1 - alpha))`, infinite when the set is too small for the
+    level. `conformal_quantiles` interpolates and clamps the rank, so it can
+    cover less than it promises.
+  - `metrics.band_coverage`: the coverage measured on a test set, overall and
+    by subgroup. The conformal guarantee is marginal and assumes
+    exchangeability.
+  - `train.CrossValidation.folds`: one `FoldResult` per fold, with rows,
+    events, AUC-PR (`None` with no event) and Brier.
+  - `train.CrossValidation`: `folds_evaluated`, `auc_pr_strict` and
+    `brier_strict` (`None`, not 0.0, when nothing was measured; the Brier
+    includes folds with no event), and `unassigned`, the rows whose block is
+    in no fold.
+  - `train.cross_validate(..., strict=True)`: refuses rows in no fold (by
+    default they are validated in fold 0), checks the labels, and leaves an
+    unpredicted row NaN rather than 0.0.
+  - `train.calibrate_apart`: the isotonic calibrator and the conformal bands,
+    each on its own rows. Fitting both on the same out-of-fold rows makes the
+    bands too narrow.
+
 ## [0.1.10] - 2026-12-03
 
 ### Changed
