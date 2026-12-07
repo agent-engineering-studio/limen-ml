@@ -39,7 +39,7 @@ import math
 import time
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
-from typing import Any, Literal, Protocol
+from typing import Any, Literal, Protocol, get_args
 
 import numpy as np
 
@@ -288,6 +288,8 @@ class Study:
     trials: list[Trial] = field(default_factory=list)
 
     def __post_init__(self) -> None:
+        if self.sampler not in get_args(SamplerName):
+            raise ValueError(f"unknown sampler {self.sampler!r}: one of {get_args(SamplerName)}")
         if not self.objectives:
             raise ValueError("at least one objective")
         if len({o.name for o in self.objectives}) != len(self.objectives):

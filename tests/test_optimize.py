@@ -121,6 +121,11 @@ def test_an_invalid_candidate_from_outside_is_recorded_as_failed() -> None:
     assert t.status == "failed" and t.reason is not None and t.reason.startswith("invalid")
 
 
+def test_an_unknown_sampler_is_refused() -> None:
+    with pytest.raises(ValueError, match="unknown sampler"):
+        op.Study(SPACE, RECALL, "Random", 0)  # type: ignore[arg-type]  # the point of the test
+
+
 def test_no_objective_is_refused() -> None:
     with pytest.raises(ValueError):
         op.Study(SPACE, (), "grid", 0)

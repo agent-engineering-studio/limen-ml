@@ -21,7 +21,7 @@ All notable changes to this project are documented here. The format follows
     - a missing measure is neither a zero nor a pass;
     - a raising evaluator or a non-finite objective is a failed trial, not a
       crash.
-  - Samplers: `grid` visits the grid in a seeded permutation, `random` draws
+  - Samplers (an unknown name is refused): `grid` visits the grid in a seeded permutation, `random` draws
     seeded uniform values, and `tpe` and `nsga2` are Optuna's, told about
     infeasible trials through `Trial.set_constraint`. Every sampler runs
     serially.
