@@ -56,6 +56,27 @@ study.best(), study.pareto(), study.counts()  # feasible / infeasible / not_eval
 op.compare_samplers(space, (op.Objective("recall"),), evaluate, budget=40, seeds=range(10))
 ```
 
+Many candidates, little budget: measure them all on a cheap calibration subset
+and only the best on the full one. The policy says what to run; the
+application runs it and reports back:
+
+```python
+from limen_ml import fidelity as fi
+
+ladder = fi.Ladder(
+    (
+        fi.Fidelity("one-region", ("puglia-autumn",), cost=1),
+        fi.Fidelity("calibration", ("puglia-autumn", "liguria-autumn", "sicilia-winter"), cost=9),
+    ),
+    holdout=frozenset({"puglia-2026"}),  # refused in any fidelity
+)
+sh = fi.SuccessiveHalving(ladder, candidate_ids, budget=60, seed=42, aggregate="worst")
+while not sh.done:  # one rung at a time
+    for r in sh.requests():  # priority order; the application owns the queue
+        sh.report(r.candidate, r.fidelity, values_per_subset_or_None)
+sh.selected(), sh.stops()  # winner and fidelity; why every other one stopped
+```
+
 ## The rules
 
 - **Spatial folds, the same for every model.** Two cells a kilometre apart share
@@ -79,6 +100,9 @@ op.compare_samplers(space, (op.Objective("recall"),), evaluate, budget=40, seeds
   outcomes apart (feasible, infeasible, not evaluable, failed); only feasible
   trials can be best or on the Pareto front, and a model-based sampler is
   always compared with grid and random at the same budget.
+- **Cheap rungs never see the holdout.** A fidelity containing a holdout subset
+  is refused; scores at different fidelities are never ranked together, and
+  a subset that could not be measured is not a zero.
 - **A model never decides an alert.** It is a challenger, promoted only by a
   person after a backtest. The official warning is the criticality bulletin of
   the Civil Protection Department.
