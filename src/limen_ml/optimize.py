@@ -218,7 +218,7 @@ class Evaluation:
 
 
 class Evaluator(Protocol):
-    def __call__(self, candidate: Mapping[str, Value]) -> Evaluation: ...
+    def __call__(self, candidate: Mapping[str, Value], /) -> Evaluation: ...
 
 
 @dataclass(frozen=True, slots=True)

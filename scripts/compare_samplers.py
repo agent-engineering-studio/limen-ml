@@ -28,7 +28,7 @@ OBJECTIVES = (op.Objective("recall"),)
 
 def evaluate(c: Mapping[str, op.Value]) -> op.Evaluation:
     t, d = float(c["threshold"]), float(c["decay"])
-    w = int(c["window_days"])  # type: ignore[arg-type]
+    w = int(c["window_days"])
     rule = {"max": 0.06, "mean": 0.0, "p90": 0.04}[str(c["rule"])]
     recall = (
         (1 - t) * 0.7 + 0.08 * math.log(w + 1) + rule + 0.1 * math.exp(-((math.log10(d) + 1) ** 2))

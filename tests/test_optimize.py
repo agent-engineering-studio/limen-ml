@@ -23,7 +23,7 @@ RECALL = (op.Objective("recall"),)
 def _evaluator(candidate: Mapping[str, op.Value]) -> op.Evaluation:
     """A deterministic toy: lower thresholds catch more but load more."""
     t = float(candidate["threshold"])
-    w = int(candidate["window_days"])  # type: ignore[arg-type]
+    w = int(candidate["window_days"])
     bonus = 0.05 if candidate["rule"] == "max" else 0.0
     recall = min(1.0, (1.0 - t) * 0.8 + 0.05 * w + bonus)
     load = (1.0 - t) * 0.2 + 0.01 * w
