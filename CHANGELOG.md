@@ -6,6 +6,40 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- `limen_ml.optimize`, constrained search over a closed, typed parameter
+  space (#12). The library proposes, the application measures.
+  - Spaces: `FloatParam` (optionally on a log scale), `IntParam` with a step,
+    and `ChoiceParam`. `SearchSpace.version` is a SHA-256 of the canonical
+    space. `validate` refuses missing, extra, out-of-range and non-finite
+    values, and a bool passed as an int.
+  - Outcomes: an `Evaluator` returns an `Evaluation` (objectives, plus
+    constraints that are true, false or `None`). Each trial is `feasible`,
+    `infeasible`, `not_evaluable` or `failed`:
+    - a violated constraint wins over a missing measure;
+    - a missing measure is neither a zero nor a pass;
+    - a raising evaluator or a non-finite objective is a failed trial, not a
+      crash.
+  - Samplers (an unknown name is refused): `grid` visits the grid in a seeded permutation, `random` draws
+    seeded uniform values, and `tpe` and `nsga2` are Optuna's, told about
+    infeasible trials through `Trial.set_constraint`. Every sampler runs
+    serially.
+  - `Study.best` returns the best feasible trial; on ties the earliest wins.
+    `Study.pareto` keeps every non-dominated feasible trial, equal ones
+    included.
+  - `Study.state` and `Study.resume` save and restore a study. Resuming is
+    refused if the space or the objectives changed. A resumed grid or random
+    study proposes what the uninterrupted one would have.
+  - `compare_samplers` runs every sampler at the same budget and on the same
+    seeds, and returns the sample-efficiency curves.
+    `scripts/compare_samplers.py` reports them on a synthetic problem.
+
+### Changed
+
+- `optuna>=5.0` (was `>=4.0`), for `Trial.set_constraint`. The existing
+  `train.tune` is unchanged.
+
 ## [0.2.1] - 2026-12-06
 
 ### Changed

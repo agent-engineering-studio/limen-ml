@@ -14,6 +14,7 @@ nav = [
     { "Spatial folds" = "api/folds.md" },
     { "Training" = "api/train.md" },
     { "Metrics" = "api/metrics.md" },
+    { "Constrained search" = "api/optimize.md" },
     { "Drift and retraining" = "api/drift.md" },
     { "The rainfall network" = "api/rainfall_cnn.md" },
   ] },

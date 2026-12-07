@@ -5,6 +5,8 @@
 - :mod:`limen_ml.train`: tuning, cross-validation, comparison of algorithms,
   calibration and the final fit (the ``train`` extra);
 - :mod:`limen_ml.metrics`: AUC-PR, operating points, conformal bands;
+- :mod:`limen_ml.optimize`: constrained search over a typed space, with grid,
+  random, TPE and NSGA-II samplers compared at the same budget;
 - :mod:`limen_ml.drift`: drift of features and predictions, and when to retrain;
 - :mod:`limen_ml.rainfall_cnn`: a small network over a week of rain (the ``dl``
   and ``serve`` extras).

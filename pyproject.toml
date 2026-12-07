@@ -30,7 +30,7 @@ dependencies = [
 train = [
     "lightgbm>=4.5",
     "scikit-learn>=1.5",
-    "optuna>=4.0",
+    "optuna>=5.0",
     "shap>=0.46",
 ]
 # Scoring with the exported rainfall network.
@@ -54,7 +54,7 @@ dev = [
     "lightgbm>=4.5",
     "mypy>=1.13",
     "onnxruntime>=1.20",
-    "optuna>=4.0",
+    "optuna>=5.0",
     "pytest>=8.3",
     "pytest-cov>=6.0",
     "ruff>=0.8",
