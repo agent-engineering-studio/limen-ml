@@ -6,6 +6,43 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- `limen_ml.fidelity`, multi-fidelity selection (#15). A pure policy: it
+  says what to measure next and why each candidate stopped; the application
+  owns the queue, the workers and resource monitoring.
+  - `Fidelity` is a predefined calibration subset with a cost. A `Ladder`
+    orders fidelities by strictly increasing cost; each rung contains the one
+    below, and a rung that touches the holdout is refused
+    (`HoldoutExposedError`). `Ladder.version` is a SHA-256 of the ladder.
+  - `plan` gives how many candidates each rung takes so that the whole ladder
+    fits the budget, shrinking the bottom rung first.
+  - `SuccessiveHalving`:
+    - `requests` returns the evaluations still due, in priority order;
+    - `report` takes per-subset values, `None` for a failed run, and the real
+      cost when it differs from the nominal one;
+    - `stops` says why each candidate stopped: `selected`, `completed`,
+      `pruned` (with rank), `failed`, `not_evaluable`, `budget_exhausted` or
+      `not_scheduled`;
+    - `state` and `resume` save and restore a selection, refused if the
+      ladder changed.
+  - Outcomes and fairness:
+    - a measurement on other subsets raises `IncomparableFidelityError`;
+    - a subset with no value makes the evaluation `not_evaluable`;
+    - failed and not-evaluable candidates take no promotion slot;
+    - ties go to the worse subset, then to the seed, and the pruned candidate's
+      stop reason says so;
+    - `aggregate="worst"` ranks a candidate on its worst subset.
+  - When real costs run high, the next rung is re-planned on what is left.
+    If nothing fits, the winner is chosen on the rung reached, and its stop
+    reason says so.
+  - `rank_stability` (Spearman, `None` below three candidates) and
+    `subset_rank_stability`, the latter per full-fidelity subset, show a
+    minority region that the cheap rung does not represent.
+  - `compare_at_same_cost` runs halving, `full` (the caller's order) and
+    `random` at the same budget and seeds. `scripts/compare_fidelity.py`
+    runs them on a synthetic problem.
+
 ## [0.3.0] - 2026-12-07
 
 ### Added

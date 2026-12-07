@@ -7,6 +7,8 @@
 - :mod:`limen_ml.metrics`: AUC-PR, operating points, conformal bands;
 - :mod:`limen_ml.optimize`: constrained search over a typed space, with grid,
   random, TPE and NSGA-II samplers compared at the same budget;
+- :mod:`limen_ml.fidelity`: successive halving over nested calibration subsets,
+  with budget accounting and stop reasons, compared with full and random;
 - :mod:`limen_ml.drift`: drift of features and predictions, and when to retrain;
 - :mod:`limen_ml.rainfall_cnn`: a small network over a week of rain (the ``dl``
   and ``serve`` extras).
