@@ -100,7 +100,7 @@ class Ladder:
 
     @property
     def version(self) -> str:
-        canon = [[f.name, sorted(f.subsets), f.cost] for f in self.rungs]
+        canon = [[f.name, sorted(f.subsets), float(f.cost)] for f in self.rungs]
         payload = json.dumps({"rungs": canon, "holdout": sorted(self.holdout)}, sort_keys=True)
         return hashlib.sha256(payload.encode()).hexdigest()
 
@@ -109,6 +109,10 @@ class Ladder:
             if f.name == name:
                 return i
         raise ValueError(f"unknown fidelity {name!r}")
+
+
+#: Tolerance on budget comparisons, so that 3 x 0.1 fits a budget of 0.3.
+_EPS = 1e-9
 
 
 def _counts(n: int, rungs: int, eta: int) -> list[int]:
@@ -133,7 +137,7 @@ def plan(ladder: Ladder, n: int, *, eta: int, budget: float) -> list[int]:
         raise ValueError("at least one candidate")
     for k in range(n, 0, -1):
         counts = _counts(k, len(ladder.rungs), eta)
-        if _cost(counts, ladder.rungs) <= budget:
+        if _cost(counts, ladder.rungs) <= budget + _EPS:
             return counts
     raise ValueError(
         f"budget {budget} cannot carry one candidate through every rung "
@@ -191,6 +195,8 @@ class SuccessiveHalving:
     eta: int = 3
     direction: Direction = "maximize"
     aggregate: Aggregate = "mean"
+    #: ``False`` keeps the caller's order for priorities and ties.
+    shuffle: bool = True
     measurements: list[Measurement] = field(init=False, default_factory=list)
     _order: tuple[str, ...] = field(init=False, repr=False)
     _counts: list[int] = field(init=False, repr=False)
@@ -202,8 +208,11 @@ class SuccessiveHalving:
         if len(set(self.candidates)) != len(self.candidates):
             raise ValueError("candidate ids must be unique")
         self._counts = plan(self.ladder, len(self.candidates), eta=self.eta, budget=self.budget)
-        rng = np.random.default_rng(self.seed)
-        self._order = tuple(self.candidates[i] for i in rng.permutation(len(self.candidates)))
+        if self.shuffle:
+            rng = np.random.default_rng(self.seed)
+            self._order = tuple(self.candidates[i] for i in rng.permutation(len(self.candidates)))
+        else:
+            self._order = self.candidates
         self._active = list(self._order[: self._counts[0]])
         self._stops = {c: Stop("running", None) for c in self._active}
         for c in self._order[self._counts[0] :]:
@@ -243,7 +252,12 @@ class SuccessiveHalving:
         return [Request(c, f.name, p, f.cost) for p, c in enumerate(self._active) if c not in seen]
 
     def selected(self) -> tuple[str, Fidelity] | None:
-        """The winner and the fidelity it won on; ``None`` if nothing was measurable."""
+        """The winner and the fidelity it won on.
+
+        ``None`` while running, and when every candidate due on a rung failed or
+        was not evaluable: a lower rung's score is not promoted to a winner
+        that no run on the higher rung confirmed.
+        """
         for c, s in self._stops.items():
             if s.reason == "selected":
                 assert s.fidelity is not None
@@ -316,8 +330,11 @@ class SuccessiveHalving:
                 reason or f"not measured: {', '.join(missing)}",
             )
         nums = [v for v in clean.values() if v is not None]
-        if not all(math.isfinite(v) for v in nums):
-            return Measurement(candidate, f.name, "failed", clean, None, cost, "non-finite value")
+        bad = sorted(k for k, v in clean.items() if v is not None and not math.isfinite(v))
+        if bad:
+            # Values dropped: the state stays strict JSON.
+            reason = reason or f"non-finite value: {', '.join(bad)}"
+            return Measurement(candidate, f.name, "failed", {}, None, cost, reason)
         sign = 1.0 if self.direction == "maximize" else -1.0
         score = (
             float(np.mean(nums)) if self.aggregate == "mean" else sign * min(sign * v for v in nums)
@@ -380,7 +397,7 @@ class SuccessiveHalving:
             counts = [k]
             for j in range(nxt + 1, len(self.ladder.rungs)):
                 counts.append(max(1, min(self._counts[j], counts[-1] // self.eta)))
-            if _cost(counts, rest) <= self.remaining + 1e-9:
+            if _cost(counts, rest) <= self.remaining + _EPS:
                 self._counts[nxt:] = counts
                 return k
             k -= 1
@@ -408,11 +425,12 @@ class SuccessiveHalving:
             "eta": self.eta,
             "direction": self.direction,
             "aggregate": self.aggregate,
+            "shuffle": self.shuffle,
             "measurements": [
                 {
                     "candidate": m.candidate,
                     "fidelity": m.fidelity,
-                    "values": None if m.outcome == "failed" and not m.values else dict(m.values),
+                    "values": None if m.outcome == "failed" else dict(m.values),
                     "cost": m.cost,
                     "reason": m.reason,
                 }
@@ -433,6 +451,7 @@ class SuccessiveHalving:
             int(state["eta"]),
             state["direction"],
             state["aggregate"],
+            bool(state.get("shuffle", True)),
         )
         for m in state["measurements"]:
             sh.report(
@@ -527,11 +546,18 @@ def _run_full(
     seed: int,
 ) -> StrategyResult:
     f = ladder.full
-    k = min(len(order), int(budget // f.cost))
+    k = min(len(order), math.floor(budget / f.cost + _EPS))
     if k == 0:
         raise ValueError(f"budget {budget} cannot afford one full evaluation ({f.cost})")
     sh = SuccessiveHalving(
-        Ladder((f,), ladder.holdout), tuple(order[:k]), budget, 0, 2, direction, aggregate
+        Ladder((f,), ladder.holdout),
+        tuple(order[:k]),
+        budget,
+        0,
+        2,
+        direction,
+        aggregate,
+        shuffle=False,
     )
     failed = _drive(sh, measure, ladder)
     win = sh.selected()

@@ -316,3 +316,57 @@ def test_a_raising_measure_is_counted_as_failed() -> None:
     )
     assert all(r.selected is None for r in out)
     assert out[0].failed == 2
+
+
+# --------------------------------------------------------------------------- review
+
+
+def test_the_version_does_not_care_whether_a_cost_is_written_as_int() -> None:
+    assert fi.Ladder((fi.Fidelity("a", ("x",), 1),)).version == (
+        fi.Ladder((fi.Fidelity("a", ("x",), 1.0),)).version
+    )
+
+
+def test_a_non_finite_value_keeps_the_state_strict_json() -> None:
+    sh = fi.SuccessiveHalving(fi.Ladder((LOW, MID)), ("a", "b"), budget=6, seed=0)
+    sh.report("a", "low", {"puglia-autumn": float("nan")})
+    assert sh.stops()["a"].detail == "non-finite value: puglia-autumn"
+    state = json.loads(json.dumps(sh.state(), allow_nan=False))
+    again = fi.SuccessiveHalving.resume(fi.Ladder((LOW, MID)), state)
+    assert again.stops() == sh.stops()
+
+
+def test_fractional_costs_fit_their_budget_exactly() -> None:
+    small = fi.Ladder((fi.Fidelity("a", ("x",), 0.1), fi.Fidelity("b", ("x", "y"), 0.3)))
+    assert fi.plan(small, 3, eta=3, budget=0.6) == [3, 1]
+    tenths = fi.Ladder((fi.Fidelity("a", ("x",), 0.05), fi.Fidelity("b", ("x",), 0.1)))
+    out = fi.compare_at_same_cost(
+        tenths,
+        tuple("abcdefghij"),
+        lambda c, f: dict.fromkeys(f.subsets, 0.5),
+        budget=0.3,
+        seeds=(0,),
+    )
+    assert out[1].evaluations == {"b": 3}
+
+
+def test_full_breaks_ties_in_the_callers_order() -> None:
+    out = fi.compare_at_same_cost(
+        fi.Ladder((LOW, FULL)),
+        CANDIDATES[:5],
+        lambda c, f: dict.fromkeys(f.subsets, 1.0),
+        budget=45,
+        seeds=(0,),
+    )
+    assert out[1].strategy == "full" and out[1].selected == "c0"
+
+
+def test_a_failure_on_every_promoted_candidate_selects_nothing() -> None:
+    two = fi.Ladder((LOW, MID))
+    sh = fi.SuccessiveHalving(two, ("x", "y", "z"), budget=6, seed=0)
+    for r in sh.requests():
+        sh.report(r.candidate, "low", {"puglia-autumn": 0.5})
+    (r,) = sh.requests()
+    sh.report(r.candidate, "mid", None)
+    assert sh.done and sh.selected() is None
+    assert sh.stops()[r.candidate].reason == "failed"

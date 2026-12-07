@@ -71,8 +71,9 @@ ladder = fi.Ladder(
     holdout=frozenset({"puglia-2026"}),  # refused in any fidelity
 )
 sh = fi.SuccessiveHalving(ladder, candidate_ids, budget=60, seed=42, aggregate="worst")
-for r in sh.requests():  # priority order; the application owns the queue
-    sh.report(r.candidate, r.fidelity, values_per_subset_or_None)
+while not sh.done:  # one rung at a time
+    for r in sh.requests():  # priority order; the application owns the queue
+        sh.report(r.candidate, r.fidelity, values_per_subset_or_None)
 sh.selected(), sh.stops()  # winner and fidelity; why every other one stopped
 ```
 
