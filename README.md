@@ -29,6 +29,27 @@ print(cv.auc_pr_mean, metrics.conformal_quantiles(cv.y, calibrator.transform(cv.
 A sample is anything with `features` (blocks of numbers), `label` (0/1) and
 `split_block` (its spatial block).
 
+Constrained search over the application's own parameters (thresholds, windows,
+weights), where the application measures and the library only proposes:
+
+```python
+from limen_ml import optimize as op
+
+space = op.SearchSpace((
+    op.FloatParam("threshold", 0.05, 0.95),
+    op.IntParam("window_days", 1, 4),
+    op.ChoiceParam("rule", ("max", "p90")),
+))
+
+def evaluate(c):  # the application's metrics, on calibration data only
+    recall, load = measure(c)
+    return op.Evaluation({"recall": recall}, {"load_ceiling": None if load is None else load <= 0.10})
+
+study = op.run(op.Study(space, (op.Objective("recall"),), "tpe", seed=42), evaluate, budget=40)
+study.best(), study.pareto(), study.counts()  # feasible / infeasible / not_evaluable / failed
+op.compare_samplers(space, (op.Objective("recall"),), evaluate, budget=40, seeds=range(10))
+```
+
 ## The rules
 
 - **Spatial folds, the same for every model.** Two cells a kilometre apart share
@@ -48,6 +69,10 @@ A sample is anything with `features` (blocks of numbers), `label` (0/1) and
   its feature schema and its baselines, and logs where it wants.
 - **Checked against the code it replaces.** Every function that comes from Limen
   is compared with Limen's own, frozen in `tests/limen_reference.py`.
+- **Infeasible is not zero, not measured is not a pass.** A search keeps four
+  outcomes apart (feasible, infeasible, not evaluable, failed); only feasible
+  trials can be best or on the Pareto front, and a model-based sampler is
+  always compared with grid and random at the same budget.
 - **A model never decides an alert.** It is a challenger, promoted only by a
   person after a backtest. The official warning is the criticality bulletin of
   the Civil Protection Department.
