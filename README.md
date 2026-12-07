@@ -35,15 +35,21 @@ weights), where the application measures and the library only proposes:
 ```python
 from limen_ml import optimize as op
 
-space = op.SearchSpace((
-    op.FloatParam("threshold", 0.05, 0.95),
-    op.IntParam("window_days", 1, 4),
-    op.ChoiceParam("rule", ("max", "p90")),
-))
+space = op.SearchSpace(
+    (
+        op.FloatParam("threshold", 0.05, 0.95),
+        op.IntParam("window_days", 1, 4),
+        op.ChoiceParam("rule", ("max", "p90")),
+    )
+)
+
 
 def evaluate(c):  # the application's metrics, on calibration data only
     recall, load = measure(c)
-    return op.Evaluation({"recall": recall}, {"load_ceiling": None if load is None else load <= 0.10})
+    return op.Evaluation(
+        {"recall": recall}, {"load_ceiling": None if load is None else load <= 0.10}
+    )
+
 
 study = op.run(op.Study(space, (op.Objective("recall"),), "tpe", seed=42), evaluate, budget=40)
 study.best(), study.pareto(), study.counts()  # feasible / infeasible / not_evaluable / failed
