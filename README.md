@@ -91,6 +91,29 @@ order = ws.warm_order(sel)  # raises InsufficientHistoryError below min_campaign
 ws.compare_cold_warm(ladder, sel, measure, budget=82, seeds=range(10), strategy="halving")
 ```
 
+Past rows like today's, with strict availability, never the query's own
+storm, never the holdout; and explanations that say they are not causes:
+
+```python
+from limen_ml import analogues as an
+
+scaler = an.Scaler.fit(x, names, rows=development)  # never on held-out rows
+index = an.AnalogueIndex(
+    x,
+    feature_names=names,
+    available_at=recorded_at,
+    episodes=episodes,
+    labels=y,
+    held_out=held_out,
+    scaler=scaler,
+)
+a = index.query(x_today, at=now, k=10, episode=today_episode, embargo=timedelta(hours=24))
+a.neighbours  # each with distance, per-feature terms, missing features, coverage
+a.exclusions  # how many rows each rule took out
+an.ablation_importance(model_predict, x_test, y_test, names, groups=episodes_test)
+an.at_equal_load(y_test, {"model": p, "analogues": s}, 0.05, subgroups=regions)
+```
+
 ## The rules
 
 - **Spatial folds, the same for every model.** Two cells a kilometre apart share
@@ -122,6 +145,10 @@ ws.compare_cold_warm(ladder, sel, measure, budget=82, seeds=range(10), strategy=
   and off its holdout; an unknown identity matches nothing. A wrong history
   costs more than a cold start, so the gain is measured at the same budget
   before anyone relies on it.
+- **An analogue never answers for its own storm.** A past row counts only if
+  it was available strictly before the query (minus an embargo); an episode
+  still open then, and the query's own, leave entirely; held-out rows are
+  dropped and never scaled. Explanations carry `causal=False`.
 - **A model never decides an alert.** It is a challenger, promoted only by a
   person after a backtest. The official warning is the criticality bulletin of
   the Civil Protection Department.
