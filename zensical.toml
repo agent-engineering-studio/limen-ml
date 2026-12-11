@@ -16,6 +16,7 @@ nav = [
     { "Metrics" = "api/metrics.md" },
     { "Constrained search" = "api/optimize.md" },
     { "Multi-fidelity selection" = "api/fidelity.md" },
+    { "Warm starts from past campaigns" = "api/warmstart.md" },
     { "Drift and retraining" = "api/drift.md" },
     { "The rainfall network" = "api/rainfall_cnn.md" },
   ] },
