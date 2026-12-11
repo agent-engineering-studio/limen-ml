@@ -9,6 +9,9 @@
   random, TPE and NSGA-II samplers compared at the same budget;
 - :mod:`limen_ml.fidelity`: successive halving over nested calibration subsets,
   with budget accounting and stop reasons, compared with full and random;
+- :mod:`limen_ml.warmstart`: warm starts from comparable past campaigns, with
+  leakage guards, a NO-GO below enough history, and cold vs warm at the same
+  budget;
 - :mod:`limen_ml.drift`: drift of features and predictions, and when to retrain;
 - :mod:`limen_ml.rainfall_cnn`: a small network over a week of rain (the ``dl``
   and ``serve`` extras).

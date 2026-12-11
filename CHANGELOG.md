@@ -6,6 +6,41 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- `limen_ml.warmstart`, a feasibility study of experiment meta-learning
+  (#17). It uses simple rules and no learned meta-model, and it stores
+  nothing.
+  - `select` keeps the comparable past campaigns. A campaign is left out,
+    with its reason in `Selection.excluded`, when:
+    - it is not a development campaign;
+    - an identity differs, or is unknown (`None` never matches `None`);
+    - it finished at or after the target's start;
+    - it measured a subset of the target's holdout;
+    - it scored too few of the target's candidates.
+  - `Selection.sufficient` and `reason` give the NO-GO below
+    `min_campaigns` (3 by default). `warm_order` then raises
+    `InsufficientHistoryError`.
+  - `warm_order` has two rules:
+    - `mean_rank`, the mean normalised rank, with a never-scored candidate
+      at the middle;
+    - `winners_first`, past wins first.
+  - `prior` gives the mean ranks. `cold_order` is halving's seeded shuffle.
+  - `record_from_halving` builds a record from a finished
+    `SuccessiveHalving`, scored on one rung.
+  - `compare_cold_warm` runs cold and warm start at the same budget and
+    seeds, on the full fidelity or with successive halving, and refuses a
+    ladder on the target's holdout.
+  - `scripts/compare_warmstart.py` and `docs/api/warmstart.md` hold the
+    report:
+    - related campaigns (ρ ≥ 0.5) more than halve the median regret;
+    - unrelated ones gain nothing;
+    - a mislabelled history is worse than a cold start;
+    - at Limen's planned budget, which screens the whole grid, the order
+      changes nothing.
+  - Decision: **NO-GO** for Limen today. Limen's exported measurements show
+    zero finished campaigns, and three comparable ones are required.
+
 ## [0.4.0] - 2026-12-07
 
 ### Added

@@ -77,6 +77,20 @@ while not sh.done:  # one rung at a time
 sh.selected(), sh.stops()  # winner and fidelity; why every other one stopped
 ```
 
+Whether past campaigns can warm-start a new one: only comparable development
+campaigns count (identities injected by the application, finished before the
+target starts, never on its holdout), and with too few of them the answer is
+NO-GO, not a guess:
+
+```python
+from limen_ml import warmstart as ws
+
+sel = ws.select(ws.Target("next", identity, starts_at, candidate_ids, holdout), history)
+sel.sufficient, sel.reason, sel.excluded  # every left-out campaign, with its reason
+order = ws.warm_order(sel)  # raises InsufficientHistoryError below min_campaigns
+ws.compare_cold_warm(ladder, sel, measure, budget=82, seeds=range(10), strategy="halving")
+```
+
 ## The rules
 
 - **Spatial folds, the same for every model.** Two cells a kilometre apart share
@@ -103,6 +117,11 @@ sh.selected(), sh.stops()  # winner and fidelity; why every other one stopped
 - **Cheap rungs never see the holdout.** A fidelity containing a holdout subset
   is refused; scores at different fidelities are never ranked together, and
   a subset that could not be measured is not a zero.
+- **History is evidence only when it is comparable.** A warm start reads only
+  development campaigns with the same identities, finished before the target
+  and off its holdout; an unknown identity matches nothing. A wrong history
+  costs more than a cold start, so the gain is measured at the same budget
+  before anyone relies on it.
 - **A model never decides an alert.** It is a challenger, promoted only by a
   person after a backtest. The official warning is the criticality bulletin of
   the Civil Protection Department.
