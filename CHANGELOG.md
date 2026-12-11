@@ -40,6 +40,34 @@ All notable changes to this project are documented here. The format follows
       changes nothing.
   - Decision: **NO-GO** for Limen today. Limen's exported measurements show
     zero finished campaigns, and three comparable ones are required.
+- `limen_ml.analogues`, historical analogues and reusable explanations (#16).
+  CPU-only NumPy, no vector database, nothing promoted.
+  - `Scaler.fit` takes the median and interquartile range of the development
+    rows only. A NaN stays NaN, and a column never measured is never
+    compared.
+  - `AnalogueIndex.query` returns the `k` nearest past rows:
+    - only rows available strictly before `at - embargo`;
+    - no row of an episode still open at that cutoff, none of the query's
+      own episode, none of the episodes the caller names;
+    - no held-out row: those are dropped when the index is built;
+    - one row per episode by default;
+    - ties go to the more recent row, then to the key.
+  - Each `Neighbour` says its distance, the per-feature terms, the missing
+    features and the weight coverage; a candidate below `min_coverage` is
+    left out. `Exclusions` counts what each rule removed.
+  - `Analogues.event_share` and `share_interval` (Wilson) are `None` with no
+    neighbour. `knn_scores` shrinks the share towards a development base rate
+    and returns how many neighbours each score was read on.
+  - `ablation_importance` gives the metric lost when a feature is hidden (NaN
+    or a fill value), with an episode-bootstrap interval; the metric is `None`
+    with one class only. `shap_summary` reads a SHAP explainer. Both carry
+    `causal=False` and `NONCAUSAL_NOTE`.
+  - `at_equal_load` reads scorers at `limen_core.verification.cutoff_at_most`
+    overall and per subgroup at the same cutoff. `paired_gain` gives the
+    recall gain at equal load with an episode bootstrap.
+  - `scripts/compare_analogues.py` measures them on a synthetic problem
+    against rain-only, logistic and gradient-boosting baselines. Result:
+    NO-GO for analogues as a score, see `docs/api/analogues.md`.
 
 ## [0.4.0] - 2026-12-07
 

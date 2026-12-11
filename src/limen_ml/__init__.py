@@ -12,6 +12,8 @@
 - :mod:`limen_ml.warmstart`: warm starts from comparable past campaigns, with
   leakage guards, a NO-GO below enough history, and cold vs warm at the same
   budget;
+- :mod:`limen_ml.analogues`: past rows like today's with strict availability and no
+  same-episode answer, non-causal explanations, comparison at equal load;
 - :mod:`limen_ml.drift`: drift of features and predictions, and when to retrain;
 - :mod:`limen_ml.rainfall_cnn`: a small network over a week of rain (the ``dl``
   and ``serve`` extras).
